@@ -1,0 +1,50 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    name: selftest (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Offline self-test
+        run: python -m selftest
+
+      - name: CLI smoke test
+        run: |
+          python -m wcsync --version
+          python -m wcsync --urls | tee urls.txt
+          grep -q "working-copy://pull?repo=" urls.txt
+
+      - name: Real-git behaviour check
+        run: |
+          set -eu
+          git init -q demo && cd demo
+          git config user.email ci@example.com
+          git config user.name CI
+          git commit -q --allow-empty -m init
+          # clean tree, no remote configured yet -> exits 1 with a hint
+          if python -m wcsync . -t; then echo "expected failure"; exit 1; fi
+          git remote add origin https://example.invalid/demo.git
+          python -m wcsync . -t
+          echo "--- secret guard ---"
+          printf 'TOKEN=abc\n' > .env
+          python -m wcsync . -u || test $? -eq 4
+          echo "guard ok"

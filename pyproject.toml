@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wcsync"
+version = "1.0.0"
+description = "Sync a Working Copy checkout on iOS with a GitHub remote: pull --rebase, commit, push"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [{ name = "itsallpretend" }]
+keywords = ["git", "working-copy", "ios", "sync", "shortcuts"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Version Control :: Git",
+]
+dependencies = []
+
+[project.scripts]
+wcsync = "wcsync.main:main"
+
+[project.urls]
+Homepage = "https://github.com/itsallpretend/wcsync"
+
+[tool.hatch.build.targets.wheel]
+packages = ["wcsync"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
